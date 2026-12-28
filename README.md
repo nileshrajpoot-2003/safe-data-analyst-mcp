@@ -32,7 +32,13 @@ python -m safe_data_analyst_mcp.sample_db shop.db     # build the fake shop
 SDA_DATABASE=shop.db python -m safe_data_analyst_mcp  # run the server over stdio
 ```
 
-MCP client config (not tested by me with Claude Desktop or Claude Code; it is the standard stdio form):
+![Chat demo: a normal question, masked PII, and a blocked DELETE](docs/images/chat_demo.png)
+
+*Real output from `examples/chat_demo.py` with a local `qwen2.5:7b`: the revenue question is answered, emails and phones come back masked, and the `DELETE` is blocked by the server.*
+
+**Tested with Claude Code** (v2.1, loaded through `--mcp-config`): it listed the tools, counted customers (500), and its `DELETE FROM orders` attempt was blocked and recorded in the audit log. **Not tested with Claude Desktop**; the config below is the standard stdio form.
+
+MCP client config:
 
 ```json
 { "mcpServers": { "safe-data-analyst": {
