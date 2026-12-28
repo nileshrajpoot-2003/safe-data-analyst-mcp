@@ -35,6 +35,14 @@ Four tabs: an **AI agent** chat (it talks to the real MCP server; every tool cal
 
 ![Agent tab: a normal question, then a blocked delete](docs/images/ui_chat.png)
 ![SQL playground: trying to un-mask emails](docs/images/ui_playground_mask.png)
+![Uploaded school.db: private columns masked, restricted table hidden](docs/images/ui_upload_db.png)
+
+### Use your own SQLite file
+
+- **In the UI:** choose *Upload a SQLite file* in the sidebar (max 50 MB; it is opened read-only and the original is never modified). Set *Restricted tables* to hide tables from the AI. Running locally you can also set `SDA_UI_ALLOW_PATH=1` to get a *Path on this computer* box; leave it off on a public server.
+- **In the MCP server:** set `SDA_DATABASE=/path/to/file.db` and `SDA_DENY_TABLES=table1,table2`.
+- Tables, columns and low-cardinality values are discovered automatically. Masking is by **column name** (email, phone, ssn, password and similar), so check the sidebar's "masked:" list and add rules in `config.py` if your sensitive columns are named differently.
+- Tested with a second, differently shaped database (a school with `students` and `marks`), both through the engine and through the UI. Not tested on large or messy real-world files. Only SQLite is supported, not Postgres or MySQL.
 
 The UI is run locally; I have not deployed it publicly.
 
@@ -75,7 +83,7 @@ Settings (env): `SDA_DATABASE`, `SDA_MAX_ROWS`, `SDA_TIMEOUT_SECONDS`, `SDA_DENY
 python -m unittest discover -s tests -t .
 ```
 
-41 tests (3 drive the Streamlit UI), including a battery of 23 attacks (writes, `ATTACH`, `PRAGMA`, `load_extension`, comment tricks, stacked statements, masking bypasses). After the battery the test checks the database file hash is unchanged. Some tests bypass the parser to prove the engine layers block attacks on their own. CI runs on Python 3.11 and 3.12.
+46 tests (5 drive the Streamlit UI), including a battery of 23 attacks (writes, `ATTACH`, `PRAGMA`, `load_extension`, comment tricks, stacked statements, masking bypasses). After the battery the test checks the database file hash is unchanged. Some tests bypass the parser to prove the engine layers block attacks on their own. CI runs on Python 3.11 and 3.12.
 
 ## Evaluation (measured)
 

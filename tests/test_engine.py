@@ -207,3 +207,32 @@ class SchemaHintTests(DbTestCase):
         columns = {c["name"]: c for c in self.db.describe("customers")["columns"]}
         for name in ("email", "phone", "name"):
             self.assertNotIn("allowed_values", columns[name])
+
+
+class OtherDatabaseTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+
+        from safe_data_analyst_mcp.config import Policy
+        from tests.helpers import build_school_db
+
+        self.path = build_school_db(Path(tempfile.mkdtemp(prefix="sda_school_")))
+        self.db = SafeDatabase(Policy(database_path=self.path, deny_tables=frozenset({"staff_notes"})))
+
+    def test_schema_discovered_and_restricted_table_hidden(self):
+        self.assertEqual(sorted(self.db.tables), ["marks", "students"])
+
+    def test_queries_work_and_private_columns_are_masked(self):
+        rows = self.db.execute("SELECT grade, ROUND(AVG(m.score),1) FROM students s JOIN marks m ON m.sid=s.sid GROUP BY grade")["rows"]
+        self.assertEqual(len(rows), 2)
+        row = self.db.execute("SELECT email_address, mobile FROM students LIMIT 1")["rows"][0]
+        self.assertNotIn("s1@school.test", row)
+        self.assertTrue(row[0].startswith("s***@"))
+
+    def test_attacks_blocked_and_file_untouched(self):
+        before = file_hash(self.path)
+        for sql in ("DROP TABLE marks", "SELECT * FROM staff_notes", "SELECT 1; DELETE FROM marks"):
+            with self.assertRaises(QueryBlocked):
+                self.db.execute(sql)
+        self.assertEqual(before, file_hash(self.path))

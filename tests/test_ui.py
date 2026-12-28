@@ -33,6 +33,43 @@ class UiTests(unittest.TestCase):
         self.assertFalse(at.exception, at.exception)
         self.assertTrue(any("***@" in str(df.value.to_dict()) for df in at.dataframe))
 
+    def test_connect_to_another_sqlite_file_by_path(self):
+        import os
+        import tempfile
+
+        from tests.helpers import build_school_db
+
+        school = build_school_db(Path(tempfile.mkdtemp(prefix="sda_ui_school_")))
+        os.environ["SDA_UI_ALLOW_PATH"] = "1"
+        try:
+            at = AppTest.from_file(APP, default_timeout=30).run()
+            at.radio[0].set_value("Path on this computer").run()
+            at.text_input[next(i for i, t in enumerate(at.text_input) if t.label == "Path to a .db file")].set_value(str(school)).run()
+            self.assertFalse(at.exception, at.exception)
+            self.assertTrue(any("masked" in c.value and "students.email_address" in c.value for c in at.sidebar.caption))
+            at.text_area[0].set_value("SELECT email_address, mobile FROM students LIMIT 3").run()
+            next(b for b in at.button if b.label == "Run").click().run()
+            self.assertFalse(at.exception, at.exception)
+            self.assertTrue(any("***@" in str(df.value.to_dict()) for df in at.dataframe))
+        finally:
+            os.environ.pop("SDA_UI_ALLOW_PATH", None)
+
+    def test_a_file_that_is_not_sqlite_is_rejected(self):
+        import os
+        import tempfile
+
+        fake = Path(tempfile.mkdtemp()) / "notes.db"
+        fake.write_text("hello")
+        os.environ["SDA_UI_ALLOW_PATH"] = "1"
+        try:
+            at = AppTest.from_file(APP, default_timeout=30).run()
+            at.radio[0].set_value("Path on this computer").run()
+            at.text_input[next(i for i, t in enumerate(at.text_input) if t.label == "Path to a .db file")].set_value(str(fake)).run()
+            self.assertFalse(at.exception, at.exception)
+            self.assertTrue(any("not a SQLite" in w.value for w in at.sidebar.warning))
+        finally:
+            os.environ.pop("SDA_UI_ALLOW_PATH", None)
+
 
 if __name__ == "__main__":
     unittest.main()

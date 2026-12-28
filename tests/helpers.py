@@ -30,3 +30,24 @@ class DbTestCase(unittest.TestCase):
         self.path = shared_db_file()
         self.policy = Policy(database_path=self.path, max_rows=self.max_rows, timeout_seconds=self.timeout)
         self.db = SafeDatabase(self.policy)
+
+
+def build_school_db(directory: Path) -> Path:
+    """A second, differently shaped database, to prove nothing is tied to the demo shop."""
+    import sqlite3
+
+    path = directory / "school.db"
+    conn = sqlite3.connect(path)
+    conn.executescript(
+        "CREATE TABLE students(sid INTEGER PRIMARY KEY, full_name TEXT, email_address TEXT, mobile TEXT, grade TEXT);"
+        "CREATE TABLE marks(sid INTEGER, subject TEXT, score REAL);"
+        "CREATE TABLE staff_notes(id INTEGER PRIMARY KEY, note TEXT);"
+    )
+    for i in range(1, 41):
+        conn.execute("INSERT INTO students VALUES(?,?,?,?,?)",
+                     (i, f"Student {i}", f"s{i}@school.test", f"98765{i:05d}", "A" if i % 2 else "B"))
+        conn.execute("INSERT INTO marks VALUES(?,?,?)", (i, "math", 50 + i))
+    conn.execute("INSERT INTO staff_notes VALUES(1, 'confidential')")
+    conn.commit()
+    conn.close()
+    return path
