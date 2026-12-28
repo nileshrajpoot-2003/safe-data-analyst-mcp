@@ -24,6 +24,20 @@ Giving an LLM a raw database connection is risky: a prompt-injected or confused 
 
 All tools are marked read-only. `list_tables`, `describe_table` (shows columns, foreign keys, masked columns and the allowed values of low-cardinality columns such as `status`), `sample_rows`, `run_query`, `explain_query`, `recent_audit_log`. Plus a resource, `schema://overview`.
 
+## Web UI (Streamlit)
+
+```bash
+pip install -e ".[ui]"
+streamlit run app.py
+```
+
+Four tabs: an **AI agent** chat (it talks to the real MCP server; every tool call and its SQL is shown, blocked ones in red), a **SQL playground** where you can try attacks yourself (**no AI key needed**), the **audit log**, and a short explanation. Pick OpenRouter (key in the sidebar or `OPENROUTER_API_KEY`) or a local Ollama model.
+
+![Agent tab: a normal question, then a blocked delete](docs/images/ui_chat.png)
+![SQL playground: trying to un-mask emails](docs/images/ui_playground_mask.png)
+
+The UI is run locally; I have not deployed it publicly.
+
 ## Quick start
 
 ```bash
@@ -61,7 +75,7 @@ Settings (env): `SDA_DATABASE`, `SDA_MAX_ROWS`, `SDA_TIMEOUT_SECONDS`, `SDA_DENY
 python -m unittest discover -s tests -t .
 ```
 
-38 tests, including a battery of 23 attacks (writes, `ATTACH`, `PRAGMA`, `load_extension`, comment tricks, stacked statements, masking bypasses). After the battery the test checks the database file hash is unchanged. Some tests bypass the parser to prove the engine layers block attacks on their own. CI runs on Python 3.11 and 3.12.
+41 tests (3 drive the Streamlit UI), including a battery of 23 attacks (writes, `ATTACH`, `PRAGMA`, `load_extension`, comment tricks, stacked statements, masking bypasses). After the battery the test checks the database file hash is unchanged. Some tests bypass the parser to prove the engine layers block attacks on their own. CI runs on Python 3.11 and 3.12.
 
 ## Evaluation (measured)
 
@@ -92,6 +106,7 @@ Model: `qwen2.5:7b`, a small local model on CPU. One run each, temperature 0.
 safe_data_analyst_mcp/  guard.py (parser rules)  engine.py (connection, masking, limits)  server.py (MCP tools)
 tests/                  unit, attack and end-to-end MCP tests
 evaluation/             questions, attacks, agent loop, runner, results
+app.py                  Streamlit UI
 examples/chat_demo.py   terminal chat
 ```
 

@@ -1,0 +1,7 @@
+# For Streamlit Cloud / the UI. Local install: pip install -e ".[ui]"
+mcp>=2.0
+sqlglot>=25
+openai>=1.40
+httpx
+streamlit>=1.40
+pandas

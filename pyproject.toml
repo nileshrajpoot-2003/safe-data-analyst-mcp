@@ -13,6 +13,7 @@ dependencies = ["mcp>=2.0", "sqlglot>=25"]
 
 [project.optional-dependencies]
 demo = ["openai>=1.40", "httpx"]
+ui = ["openai>=1.40", "httpx", "streamlit>=1.40", "pandas"]
 
 [project.scripts]
 safe-data-analyst-mcp = "safe_data_analyst_mcp.server:main"
