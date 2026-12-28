@@ -26,6 +26,8 @@ All tools are marked read-only. `list_tables`, `describe_table` (shows columns, 
 
 ## Web UI (Streamlit)
 
+▶ **[Watch the 2.5-minute demo video](docs/video/demo.mp4)** (SQL playground, AI agent blocking a delete, audit log, uploading another database). The agent part ran on a local `qwen2.5:7b`, so waits for answers are real and a bit slow.
+
 ```bash
 pip install -e ".[ui]"
 streamlit run app.py
