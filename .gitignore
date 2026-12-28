@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.db
+audit_log.jsonl
+.env
+.venv/
+venv*/
+*.egg-info/
+build/
+dist/
